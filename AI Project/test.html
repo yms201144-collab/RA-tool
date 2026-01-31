@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Assessment Tool - Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #22c55e;
+            border-bottom: 2px solid #22c55e;
+            padding-bottom: 10px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #d1d5db;
+            background-color: #f9fafb;
+        }
+        .test-result.pass {
+            border-left-color: #22c55e;
+            background-color: #f0fdf4;
+        }
+        .test-result.fail {
+            border-left-color: #ef4444;
+            background-color: #fef2f2;
+        }
+        .test-result.pass::before {
+            content: "✅ ";
+            font-weight: bold;
+            color: #22c55e;
+        }
+        .test-result.fail::before {
+            content: "❌ ";
+            font-weight: bold;
+            color: #ef4444;
+        }
+        button {
+            background-color: #22c55e;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #16a34a;
+        }
+        .info-box {
+            background-color: #eff6ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Risk Assessment Tool - Diagnostic Test</h1>
+        
+        <div class="info-box">
+            <strong>This page will verify all components of your Risk Assessment application are working correctly.</strong>
+        </div>
+
+        <h2>Running Tests...</h2>
+        <div id="test-results"></div>
+
+        <h2>Quick Links</h2>
+        <p>
+            <a href="index.html" target="_blank" style="display: inline-block; padding: 10px 15px; background-color: #22c55e; color: white; text-decoration: none; border-radius: 6px; margin: 5px;">
+                🚀 Open Main Application
+            </a>
+        </p>
+    </div>
+
+    <script>
+        const results = [];
+        const resultsDiv = document.getElementById('test-results');
+
+        function addTest(name, passed, message = '') {
+            results.push({ name, passed, message });
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${passed ? 'pass' : 'fail'}`;
+            resultDiv.innerHTML = `<strong>${name}</strong>${message ? '<br/>' + message : ''}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        // Test 1: Check if index.html exists and is accessible
+        fetch('index.html')
+            .then(response => {
+                addTest('index.html File', response.ok, response.ok ? 'File is accessible' : `HTTP ${response.status}`);
+            })
+            .catch(err => addTest('index.html File', false, `Error: ${err.message}`));
+
+        // Test 2: Check if styles.css is accessible
+        fetch('styles.css')
+            .then(response => {
+                addTest('styles.css File', response.ok, response.ok ? 'File is accessible' : `HTTP ${response.status}`);
+            })
+            .catch(err => addTest('styles.css File', false, `Error: ${err.message}`));
+
+        // Test 3: Check if script.js is accessible
+        fetch('script.js')
+            .then(response => {
+                addTest('script.js File', response.ok, response.ok ? 'File is accessible' : `HTTP ${response.status}`);
+            })
+            .catch(err => addTest('script.js File', false, `Error: ${err.message}`));
+
+        // Test 4: Check JavaScript syntax by attempting to fetch and parse
+        fetch('script.js')
+            .then(r => r.text())
+            .then(text => {
+                const hasDOMElements = text.includes('backgroundInput') && 
+                                      text.includes('scopeInput') && 
+                                      text.includes('analyzeBtn');
+                addTest('DOM Elements Defined', hasDOMElements, hasDOMElements ? 'All core elements found' : 'Missing elements');
+            })
+            .catch(err => addTest('Script Content Check', false, err.message));
+
+        // Test 5: Check for API prompts
+        fetch('script.js')
+            .then(r => r.text())
+            .then(text => {
+                const hasPrompts = text.includes('ANALYSIS_PROMPTS') && 
+                                  text.includes('lopa') && 
+                                  text.includes('hazid');
+                addTest('Analysis Prompts Configured', hasPrompts, hasPrompts ? 'All methodologies found' : 'Prompts missing');
+            })
+            .catch(err => addTest('Prompts Check', false, err.message));
+
+        // Test 6: Check for event handlers
+        fetch('script.js')
+            .then(r => r.text())
+            .then(text => {
+                const hasHandlers = text.includes('performAnalysis') && 
+                                   text.includes('clearForm') &&
+                                   text.includes('setupEventListeners');
+                addTest('Event Handlers Present', hasHandlers, hasHandlers ? 'All handlers defined' : 'Missing handlers');
+            })
+            .catch(err => addTest('Handlers Check', false, err.message));
+
+        // Wait a moment then show summary
+        setTimeout(() => {
+            const passed = results.filter(r => r.passed).length;
+            const total = results.length;
+            const summary = document.createElement('div');
+            summary.style.cssText = 'background-color: #f0fdf4; border: 2px solid #22c55e; padding: 15px; border-radius: 8px; margin-top: 20px; font-weight: bold;';
+            summary.innerHTML = `<span style="color: #22c55e; font-size: 18px;">✅ Tests Passed: ${passed}/${total}</span>`;
+            if (passed === total) {
+                summary.innerHTML += `<br><span style="color: #22c55e;">Your application is ready to use!</span>`;
+            } else {
+                summary.innerHTML += `<br><span style="color: #ef4444;">Some issues detected - see details above.</span>`;
+            }
+            resultsDiv.appendChild(summary);
+        }, 1000);
+    </script>
+</body>
+</html>

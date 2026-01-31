@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Assessment Tool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+                <h3>📋 Previous Reports</h3>
+                <div class="sidebar-add-menu">
+                    <button class="sidebar-add-btn" id="addReportBtn" title="Create new report or access recent reports">+</button>
+                    <div class="add-menu-dropdown" id="addMenuDropdown">
+                        <div class="menu-item menu-new" id="menuNewReport">
+                            <span style="font-size: 18px; margin-right: 8px;">✨</span>
+                            <span>Create New Report</span>
+                        </div>
+                        <div style="height: 1px; background: rgba(255, 255, 255, 0.1); margin: 8px 0;"></div>
+                        <div class="menu-header">Recent Reports</div>
+                        <div id="recentReportsMenu"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-content">
+                <div class="sidebar-list" id="sidebarList">
+                    <p class="sidebar-empty">No reports yet</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobileOverlay" class="mobile-overlay" style="display:none;"></div>
+
+        <div class="container">
+            <!-- Main Assessment Area -->
+            <div class="assessment-page">
+                <!-- Workspace Tabs -->
+                <div class="workspace-tabs" id="workspaceTabs">
+                    <div class="workspace-tabs-container">
+                        <div class="workspace-tab active" id="workspace-default" onclick="switchWorkspace('default')">
+                            <span>✏️ New Report</span>
+                            <button class="workspace-close" onclick="closeWorkspace(event, 'default')" style="display: none;">×</button>
+                        </div>
+                        <div id="workspaceTabsList"></div>
+                    </div>
+                </div>
+
+                <!-- Header -->
+            <div class="header">
+                <img src="./yasref-logo.png" alt="Yasref Logo" class="company-logo">
+                <div class="header-content">
+                    <h1>Risk Assessment & Scenario Analysis</h1>
+                    <p class="slogan">Identify hazards, evaluate scenarios, and manage risks</p>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="form-container">
+                    <!-- Excel Import Section -->
+                    <div class="excel-import-section">
+                        <div class="import-toggle" id="importToggle">
+                            <span style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                📊 Import Historical Data from Excel
+                                <span id="toggleIcon" style="transition: transform 0.3s;">▼</span>
+                            </span>
+                        </div>
+                        <div class="import-content" id="importContent" style="display: none;">
+                            <div class="import-info">
+                                <p><strong>📋 Import Previous Assessments:</strong> Upload Excel files containing past assessment data to help the system learn</p>
+                                <p style="font-size: 13px; color: #6b7280; margin-top: 8px;">
+                                    Supported format: Excel files (.xlsx, .xls) with columns: Background, Scope, Methodology, Results, Date
+                                </p>
+                            </div>
+                            <div class="file-upload-area" id="excelUploadArea">
+                                <label for="excelFileInput" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px;">
+                                    <span style="font-size: 32px;">📁</span>
+                                    <span><strong>Drag Excel files here or click to select</strong></span>
+                                    <span style="font-size: 12px; color: #6b7280;">(.xlsx, .xls files)</span>
+                                </label>
+                                <input 
+                                    type="file" 
+                                    id="excelFileInput" 
+                                    accept=".xlsx,.xls,.csv"
+                                    style="display: none;"
+                                    multiple
+                                >
+                            </div>
+                            <div id="importStatus" style="margin-top: 15px; display: none;"></div>
+                            <button id="importBtn" class="import-btn" style="display: none;">
+                                ✅ Import Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <!-- Background Input -->
+                        <div class="form-group">
+                            <label for="backgroundInput">
+                                <span class="label-icon">📋</span>
+                                <span class="label-text">Background</span>
+                            </label>
+                            <textarea id="backgroundInput" placeholder="Describe the process, operation, or scenario context. Include equipment, materials, conditions, and current safeguards..." rows="5"></textarea>
+                        </div>
+
+                        <!-- Scope Input -->
+                        <div class="form-group">
+                            <label for="scopeInput">
+                                <span class="label-icon">🎯</span>
+                                <span class="label-text">Scope</span>
+                            </label>
+                            <textarea id="scopeInput" placeholder="Define the scope of assessment. What aspects are you focusing on? (e.g., startup procedure, maintenance operations, emergency scenarios)..." rows="5"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Methodology Selector -->
+                    <div class="form-group">
+                        <label for="methodologySelect">
+                            <span class="label-icon">⚙️</span>
+                            <span class="label-text">Assessment Methodology</span>
+                        </label>
+                        <select id="methodologySelect">
+                            <option value="whatif">What-If Analysis</option>
+                            <option value="lopa">LOPA - Layer of Protection Analysis</option>
+                            <option value="hazid">HAZID - Hazard Identification</option>
+                            <option value="jsa">JSA/JHA - Job Safety Analysis</option>
+                            <option value="hazop">HAZOP - Hazard Operability Study</option>
+                            <option value="bowtie">Bowtie Analysis</option>
+                            <option value="riskmatrix">Risk Matrix - Simple Risk Scoring</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button id="analyzeBtn" class="analyze-btn">
+                            <span>🚀 Generate Assessment</span>
+                        </button>
+                        <button id="clearFormBtn" class="clear-form-btn">
+                            <span>🔄 Clear Form</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-container" id="resultsContainer">
+                    <!-- Analysis results will be displayed here -->
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing scenarios and risks...</p>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Include script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
